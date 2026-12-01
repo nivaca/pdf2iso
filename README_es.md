@@ -281,7 +281,9 @@ Una versión en GitHub y Codeberg, con el ZIP, se publica con
     $ python3 tools/release.py [--redo] [--notes TEXTO | --notes-file ARCHIVO]
           [--no-build] [--no-tests] [--only github|codeberg] [--dry-run] [--yes]
 
-Necesita `gh` (GitHub) y `tea` (Codeberg), y una rama `main` limpia.  Corre
+Necesita `gh` (GitHub), un token de Codeberg (`CODEBERG_TOKEN`, o el del
+login `codeberg` de la configuración de tea; a Codeberg se llega por su
+API, con `tools/codeberg.py`) y una rama `main` limpia.  Corre
 las pruebas (`tools/test.py`, cada archivo de pruebas en un proceso propio,
 todos a la vez; `--no-tests` las omite), hace el ZIP, etiqueta el commit como `vVERSION`, sube `main` y la etiqueta, y
 crea la versión en cada forja (o conserva la que ya existe), le adjunta

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Publica una versión de pdf2iso en GitHub (con gh) y en Codeberg (con
-tea): la etiqueta vVERSIÓN (la VERSION de pdf2iso.py), firmada, con el
+"""Publica una versión de pdf2iso en GitHub (con gh) y en Codeberg (por
+su API, tools/codeberg.py): la etiqueta vVERSIÓN (la VERSION de pdf2iso.py), firmada, con el
 ZIP y su firma (ARCHIVO.asc), SHA256SUMS y su firma, y la clave pública
 que los comprueba, adjuntos; y el depósito de la versión en Zenodo,
 publicado (con --zenodo-draft, solo como borrador).
@@ -17,7 +17,7 @@ nada.
 En orden, cada paso solo si hace falta:
 
 1. comprueba que el repositorio esté en main, sin nada por confirmar, que
-   gh, tea y gpg estén instalados, que la clave de firma esté en gpg y,
+   gh y gpg estén instalados, que la clave de firma esté en gpg y,
    salvo con --no-zenodo, que haya un token de Zenodo en $ZENODO_TOKEN o
    en el llavero;
 2. corre las pruebas, cada archivo en un proceso propio, a la vez
@@ -54,12 +54,12 @@ versión nueva son --notes o --notes-file (las mismas en las dos forjas)
 o, si no, las que hace GitHub con los commits (en Codeberg, ninguna); una
 versión que ya está conserva sus notas.
 
-Los repositorios salen de las direcciones de subida del remoto; tea usa
-la sesión llamada codeberg, salvo que --tea-login nombre otra.
+Los repositorios salen de las direcciones de subida del remoto.  En
+Codeberg, el token de su API es CODEBERG_TOKEN o, si no, el del login
+codeberg de la configuración de tea (otro, con --codeberg-login).
 """
 
 import argparse
-import json
 import os
 import re
 import shlex
@@ -153,9 +153,7 @@ class Release:
     # Checks -----------------------------------------------------------
 
     def check(self):
-        tools = ("git", "gpg") + tuple(
-            t for t, f in (("gh", "github"), ("tea", "codeberg"))
-            if f in self.forges)
+        tools = ("git", "gpg") + (("gh",) if "github" in self.forges else ())
         for tool in tools:
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} is not installed")
@@ -278,10 +276,9 @@ class Release:
 
     def notes(self, github: bool) -> list[str]:
         if self.args.notes_file:
-            return ["--notes-file" if github else "--note-file",
-                    self.args.notes_file]
+            return ["--notes-file", self.args.notes_file]
         if self.args.notes:
-            return ["--notes" if github else "--note", self.args.notes]
+            return ["--notes", self.args.notes]
         return ["--generate-notes"] if github else []
 
     def github(self, repo: str):
@@ -297,46 +294,29 @@ class Release:
                       *self.notes(True), "--repo", repo)
 
     def codeberg(self, repo: str):
-        login = ["--login", self.args.tea_login]
-        where = ["--repo", repo] + login
-        settings = json.loads(self.read("tea", "api", *login, f"/repos/{repo}")
-                              or "{}")
-        if not settings.get("has_releases", True):
-            self.plan("Codeberg: switch releases on for the repository",
-                      "tea", "api", *login, "-X", "PATCH", f"/repos/{repo}",
-                      "-F", "has_releases=true")
-            releases = []
-        else:
-            releases = self.tea_json("releases", "ls", "--limit", "50", *where)
-        exists = any(TAG in (r.get("tagname"), r.get("tag")) for r in releases)
-        if exists:
-            names = {a.get("name") for a in self.tea_json(
-                "releases", "assets", "ls", TAG, *where)}
-            old = [os.path.basename(f) for f in self.files
-                   if os.path.basename(f) in names]
-            if old:
-                self.plan("Codeberg: remove the files of the same name (tea "
-                          "cannot replace them)", "tea", "releases", "assets",
-                          "delete", TAG, *old, "--confirm", *where)
-            self.plan("Codeberg: attach the files to the release", "tea",
-                      "releases", "assets", "create", TAG, *self.files,
-                      *where)
-        else:
-            assets = [a for f in self.files for a in ("--asset", f)]
-            self.plan("Codeberg: make the release", "tea", "releases",
-                      "create", "--tag", TAG, "--title", TAG,
-                      *self.notes(False), *assets, *where)
+        # Por la API de Codeberg (tools/codeberg.py), no con tea
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import codeberg
 
-    def tea_json(self, *command) -> list[dict]:
-        """The rows tea gives in JSON, with its keys made plain ("tag-_name"
-        is tagname)."""
-        out = self.read("tea", *command, "--output", "json")
+        codeberg.LOGIN = self.args.codeberg_login
+        tool = [sys.executable, "tools/codeberg.py", "--repo", repo,
+                "--login", self.args.codeberg_login]
         try:
-            rows = json.loads(out or "[]")
-        except ValueError:
-            sys.exit(f"release.py: tea {' '.join(command)}: not JSON: {out[:200]}")
-        return [{re.sub("[^a-z]", "", k.lower()): v for k, v in r.items()}
-                for r in rows]
+            on = codeberg.has_releases(repo)
+            exists = on and codeberg.release(repo, TAG) is not None
+        except codeberg.CodebergError as e:
+            sys.exit(f"release.py: {e}")
+        if not on:
+            # un repositorio hecho con tea puede tener las versiones apagadas
+            self.plan("Codeberg: switch releases on for the repository",
+                      *tool, "enable-releases")
+        if exists:
+            # (codeberg.py borra antes los del mismo nombre: así se reemplazan)
+            self.plan("Codeberg: attach the files to the release (replacing "
+                      "those there)", *tool, "upload", TAG, *self.files)
+        else:
+            self.plan("Codeberg: make the release", *tool, "create", TAG,
+                      "--title", TAG, *self.notes(False), *self.files)
 
     # All --------------------------------------------------------------
 
@@ -392,8 +372,9 @@ def main(argv=None):
                         help="publish on one forge only")
     parser.add_argument("--remote", default="origin",
                         help="the remote to push to (default: origin)")
-    parser.add_argument("--tea-login", default="codeberg",
-                        help="the login of tea for Codeberg (default: codeberg)")
+    parser.add_argument("--codeberg-login", default="codeberg",
+                        help="the login of tea's configuration whose token "
+                             "reaches Codeberg's API (default: codeberg)")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload the deposit to Zenodo (by default it is uploaded and "
                              "published, with the token in $ZENODO_TOKEN or the keyring)")

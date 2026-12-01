@@ -67,7 +67,6 @@ the program.
 | [TeX Live](https://tug.org/texlive/) (pdfLaTeX, with hyperref, ocgx2 and other packages) | Making the test files: links, transparency, layers, attachments | LPPL-1.3c and others |
 | [Git](https://git-scm.com) | The history of the code; the commit named in the zip (`COMMIT`) | GPL-2.0-only |
 | [GitHub CLI](https://cli.github.com) (`gh`) | The releases on GitHub (`tools/release.py`) | MIT |
-| [tea](https://gitea.com/gitea/tea) | The releases on Codeberg (`tools/release.py`) | MIT |
 | [GnuPG](https://gnupg.org) (`gpg`) | Signing the tag and the files of each release, and checking the signatures (`tools/sign_release.py`) | GPL-3.0-or-later |
 | [libsecret](https://gitlab.gnome.org/GNOME/libsecret) (`secret-tool`) | Keeping the Zenodo token in the desktop keyring (`tools/zenodo.py`) | LGPL-2.1-or-later |
 | [pytest](https://pytest.org) | The tests of the release tools (`tools/test.py`) | MIT |

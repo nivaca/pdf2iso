@@ -279,7 +279,9 @@ A release on GitHub and Codeberg, with the ZIP, is made with
     $ python3 tools/release.py [--redo] [--notes TEXT | --notes-file FILE]
           [--no-build] [--no-tests] [--only github|codeberg] [--dry-run] [--yes]
 
-It needs `gh` (GitHub) and `tea` (Codeberg), and a clean `main`.  It runs
+It needs `gh` (GitHub), a Codeberg token (`CODEBERG_TOKEN`, or the
+login `codeberg` of tea's configuration; Codeberg is reached through its
+API, with `tools/codeberg.py`), and a clean `main`.  It runs
 the tests (`tools/test.py`, each test file in a process of its own, all at
 once; `--no-tests` leaves them out), makes the ZIP, tags the commit `vVERSION`, pushes `main` and the tag, and makes
 the release on each forge (or keeps the existing one), attaching the ZIP
