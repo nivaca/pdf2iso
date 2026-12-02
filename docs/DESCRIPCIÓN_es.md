@@ -16,7 +16,7 @@ Las opciones son pocas. `-t` elige la norma (`a-1b`, `a-2b`, que es la opción p
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior. Aparte de la biblioteca estándar solo usa pikepdf, que se apoya en qpdf; la conversión la hace Ghostscript, y la validación de los PDF/A, veraPDF, dos programas externos que el script ejecuta con `subprocess`. Es un solo archivo de unas 950 líneas, con clases de datos inmutables (`dataclass`) para las normas, los perfiles ICC y lo que se sabe de la entrada, y `argparse` para la línea de órdenes. Declara su dependencia en la cabecera, en el formato de PEP 723, y por eso `uv run` puede instalar pikepdf por su cuenta.
+Está escrito en Python 3.14 o superior. Aparte de la biblioteca estándar solo usa pikepdf, que se apoya en qpdf; la conversión la hace Ghostscript, y la validación de los PDF/A, veraPDF, dos programas externos que el script ejecuta con `subprocess`. Es un solo archivo de unas 950 líneas, con clases de datos inmutables (`dataclass`) para las normas, los perfiles ICC y lo que se sabe de la entrada, y `argparse` para la línea de comandos. Declara su dependencia en la cabecera, en el formato de PEP 723, y por eso `uv run` puede instalar pikepdf por su cuenta.
 
 Ghostscript se ejecuta en modo seguro (`-dSAFER`), con permiso solo para leer el perfil ICC (`--permit-file-read`), y trabaja sobre una copia de la entrada en una carpeta temporal que se borra al terminar. El archivo final solo se escribe si la conversión salió bien, y nunca sobre la entrada. El archivo PostScript que adjunta la intención de salida se escribe en esa misma carpeta para cada conversión, con la ruta del perfil y su número de componentes de color. Para el perfil ICC no hace falta ninguna biblioteca: el programa lee su cabecera (el espacio de color y la etiqueta `desc`, tanto en su forma v2 como en la v4) para saber si es RGB o CMYK y cómo se llama. Las advertencias de pikepdf sobre rarezas de la entrada se silencian, porque no son asunto del usuario; las que importan las da el programa mismo, por cada archivo y antes de su línea de resultado.
 
@@ -40,7 +40,7 @@ Fueron estas pruebas, y no la lectura de la documentación, las que encontraron 
 
 ## Plataforma
 
-Está pensado para Linux, macOS y Windows: en Windows busca la orden `gswin64c`, y en los tres sistemas busca los perfiles ICC en las carpetas habituales de Ghostscript. Solo se ha probado en Linux. Necesita Python 3.14 o superior, Ghostscript 10 o superior y la biblioteca pikepdf (8 o superior); veraPDF es opcional. Es un programa de línea de órdenes, sin interfaz gráfica, y no necesita internet.
+Está pensado para Linux, macOS y Windows: en Windows busca la orden `gswin64c`, y en los tres sistemas busca los perfiles ICC en las carpetas habituales de Ghostscript. Solo se ha probado en Linux. Necesita Python 3.14 o superior, Ghostscript 10 o superior y la biblioteca pikepdf (8 o superior); veraPDF es opcional. Es un programa de línea de comandos, sin interfaz gráfica, y no necesita internet.
 
 ## Ambiente
 
