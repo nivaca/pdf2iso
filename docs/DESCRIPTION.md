@@ -213,10 +213,10 @@ key, made in a temporary GnuPG home, and talk to a small local server in
 place of Zenodo, so they never use my key or the real service.
 `tools/test.py` runs them at once, each file in a `pytest` of its own.
 
-The program is one file of around 950 lines; the five tools in `tools/`
-add around 1,600 more, and the tests around 550.  The repository has 21
+The program is one file of around 950 lines; the four tools in `tools/`
+add around 1,500 more, and the tests around 550.  The repository has 21
 files.  `release.py` was tried with `--dry-run`, which only
 shows its plan: on the repository as it was after 1.0 (it would replace
 the ZIP of the existing releases), and in a copy of it with a new commit,
 first with the same version (it stops) and then with version 1.1 (it
-would tag, push and make both releases).
+would tag, push and make the release).

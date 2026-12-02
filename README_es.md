@@ -276,24 +276,21 @@ Las pruebas se corren con
 cada archivo de pruebas en un `pytest` propio, tantos a la vez como
 procesadores tenga el computador (`-j` lo cambia).
 
-Una versión en GitHub y Codeberg, con el ZIP, se publica con
+Una versión en GitHub, con el ZIP, se publica con
 
     $ python3 tools/release.py [--redo] [--notes TEXTO | --notes-file ARCHIVO]
-          [--no-build] [--no-tests] [--only github|codeberg] [--dry-run] [--yes]
+          [--no-build] [--no-tests] [--dry-run] [--yes]
 
-Necesita `gh` (GitHub), un token de Codeberg (`CODEBERG_TOKEN`, o el del
-login `codeberg` de la configuración de tea; a Codeberg se llega por su
-API, con `tools/codeberg.py`) y una rama `main` limpia.  Corre
+Necesita `gh` (GitHub) y una rama `main` limpia.  Corre
 las pruebas (`tools/test.py`, cada archivo de pruebas en un proceso propio,
 todos a la vez; `--no-tests` las omite), hace el ZIP, etiqueta el commit como `vVERSION`, sube `main` y la etiqueta, y
-crea la versión en cada forja (o conserva la que ya existe), le adjunta
+crea la versión en GitHub (o conserva la que ya existe), le adjunta
 el ZIP y reemplaza el que tenga el mismo nombre.  El ZIP, su firma y
 `SHA256SUMS` se hacen en `build/release/`, y el depósito para Zenodo en
 `build/zenodo/`; los dos se borran al final, ya publicados.  Solo se
 guardan el ZIP y el código fuente del depósito
 (`pdf2iso-VERSIÓN-source.tar.gz`), en `dist/`, donde reemplazan los de la
-versión anterior.  Si el repositorio de
-Codeberg tiene las versiones desactivadas, primero las activa.  Muestra
+versión anterior.  Muestra
 las órdenes y pregunta antes de ejecutarlas; `--dry-run` solo las
 muestra.  Para una versión nueva hay que subir antes `VERSION` en
 `pdf2iso.py`: si la etiqueta está en otro commit, el script se

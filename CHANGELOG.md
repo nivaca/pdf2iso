@@ -2,8 +2,12 @@
 
 All notable changes to pdf2iso, called py-pdfconform until version 2.0.
 The releases, with their zip files, are on
-[Codeberg](https://codeberg.org/nivaca/pdf2iso/releases) and
 [GitHub](https://github.com/nivaca/pdf2iso/releases).
+
+## Unreleased
+
+- Releases are published on GitHub only; the Codeberg repository is no
+  longer kept up to date.
 
 ## 2.1.2 — 2026-11-27
 

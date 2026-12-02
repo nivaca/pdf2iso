@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Publica una versión de pdf2iso en GitHub (con gh) y en Codeberg (por
-su API, tools/codeberg.py): la etiqueta vVERSIÓN (la VERSION de pdf2iso.py), firmada, con el
+"""Publica una versión de pdf2iso en GitHub (con gh): la etiqueta vVERSIÓN (la VERSION de pdf2iso.py), firmada, con el
 ZIP y su firma (ARCHIVO.asc), SHA256SUMS y su firma, y la clave pública
 que los comprueba, adjuntos; y el depósito de la versión en Zenodo,
 publicado (con --zenodo-draft, solo como borrador).
 
     python3 tools/release.py [--redo] [--notes TEXT | --notes-file FILE]
-                             [--no-build] [--no-tests] [--only github|codeberg]
+                             [--no-build] [--no-tests]
                              [--no-zenodo] [--dry-run] [--yes]
 
 Todo se firma con la clave del proyecto (SIGNING_KEY, la misma en todos
@@ -33,30 +32,25 @@ En orden, cada paso solo si hace falta:
 6. reúne el depósito para Zenodo en build/zenodo/ (tools/zenodo.py
    collect: el árbol de la etiqueta, firmado, con SHA256SUMS y la clave
    pública, y cada firma comprobada solo con esa clave);
-7. sube main y la etiqueta al remoto (origin, que sube a la vez a GitHub
-   y a Codeberg; --redo sube la etiqueta con --force);
-8. en Codeberg, activa las versiones del repositorio si están apagadas
-   (los repositorios nuevos pueden tenerlas así);
-9. en cada forja, hace la versión de la etiqueta, o conserva la que haya,
-   y le adjunta los archivos, en lugar de los que tengan el mismo nombre;
-10. salvo con --no-zenodo, sube build/zenodo/ a Zenodo y lo publica
+7. sube main y la etiqueta a GitHub (el remoto origin; --redo sube la
+   etiqueta con --force);
+8. en GitHub, hace la versión de la etiqueta, o conserva la que haya, y le
+   adjunta los archivos, en lugar de los que tengan el mismo nombre;
+9. salvo con --no-zenodo, sube build/zenodo/ a Zenodo y lo publica
    (tools/zenodo.py upload --publish), con un DOI nuevo; con --zenodo-draft
    queda como borrador, para publicarlo a mano;
-11. copia a dist/ el ZIP y el código fuente (pdf2iso-VERSIÓN-source.tar.gz,
+10. copia a dist/ el ZIP y el código fuente (pdf2iso-VERSIÓN-source.tar.gz,
    el del depósito), en lugar de los de versiones anteriores: dist/ guarda
    solo los más nuevos de cada clase;
-12. borra build/release/ y build/zenodo/: las forjas y Zenodo ya tienen lo
+11. borra build/release/ y build/zenodo/: GitHub y Zenodo ya tienen lo
    que contenían, firmas y SHA256SUMS incluidos.
 
 Antes de hacer nada, muestra las órdenes que va a correr y pregunta; con
 --yes no pregunta, y con --dry-run solo las muestra.  Las notas de una
-versión nueva son --notes o --notes-file (las mismas en las dos forjas)
-o, si no, las que hace GitHub con los commits (en Codeberg, ninguna); una
-versión que ya está conserva sus notas.
+versión nueva son --notes o --notes-file o, si no, las que hace GitHub
+con los commits; una versión que ya está conserva sus notas.
 
-Los repositorios salen de las direcciones de subida del remoto.  En
-Codeberg, el token de su API es CODEBERG_TOKEN o, si no, el del login
-codeberg de la configuración de tea (otro, con --codeberg-login).
+El repositorio de GitHub sale de las direcciones de subida del remoto.
 """
 
 import argparse
@@ -153,8 +147,7 @@ class Release:
     # Checks -----------------------------------------------------------
 
     def check(self):
-        tools = ("git", "gpg") + (("gh",) if "github" in self.forges else ())
-        for tool in tools:
+        for tool in ("git", "gpg", "gh"):
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} is not installed")
         # Todo se firma, siempre: sin la clave no hay versión
@@ -180,21 +173,16 @@ class Release:
                 sys.exit(f"release.py: {message}")
             print(f"release.py: (dry run) {message}", file=sys.stderr)
 
-    def repos(self) -> dict:
-        """{forge: owner/name}, from the push addresses of the remote."""
+    def repo(self) -> str:
+        """GitHub's owner/name, from the push addresses of the remote."""
         urls = self.read("git", "remote", "get-url", "--push", "--all",
                          self.args.remote).split("\n")
-        found = {}
         for url in urls:
-            m = re.search(r"(github\.com|codeberg\.org)[:/]+"
-                          r"([^/]+/[^/]+?)(?:\.git)?/?$", url)
+            m = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", url)
             if m:
-                found["github" if "github" in m[1] else "codeberg"] = m[2]
-        for forge in self.forges:
-            if forge not in found:
-                sys.exit(f"release.py: the remote {self.args.remote} does "
-                         f"not push to {forge} (git remote -v)")
-        return found
+                return m[1]
+        sys.exit(f"release.py: the remote {self.args.remote} does not push "
+                 "to GitHub (git remote -v)")
 
     # Steps ------------------------------------------------------------
 
@@ -233,7 +221,7 @@ class Release:
         tagged = self.read("git", "rev-parse", "--verify", "--quiet",
                            f"refs/tags/{TAG}^{{commit}}", check=False)
         #  A tag on HEAD from before releases were signed is signed now,
-        #  and pushed again, replacing the old one on the forges
+        #  and pushed again, replacing the old one on GitHub
         unsigned = tagged == head and subprocess.run(
             ["git", "tag", "--verify", TAG], cwd=ROOT,
             capture_output=True).returncode != 0
@@ -243,7 +231,7 @@ class Release:
             sys.exit(f"release.py: {TAG} is already the tag of "
                      f"{tagged[:7]}, not of HEAD ({head[:7]}); raise VERSION "
                      f"in pdf2iso.py for a new release, or --redo "
-                     "moves the tag (and replaces the files of the releases)")
+                     "moves the tag (and replaces the files of the release)")
         else:
             self.plan("Sign the tag of HEAD (it was not signed)" if unsigned
                       else "Move the tag to HEAD, signed" if tagged
@@ -257,10 +245,9 @@ class Release:
                   sys.executable, os.path.join("tools", "zenodo.py"),
                   "collect", "--tag", TAG)
         self.plan(f"Push {BRANCH}", "git", "push", self.args.remote, BRANCH)
-        #  With --redo the tag is always pushed with --force: the remote
-        #  pushes to two forges, and only the first is seen here
+        #  Con --redo la etiqueta se sube siempre con --force
         if self.args.redo or unsigned:
-            self.plan("Push the tag (replacing it on the forges)", "git",
+            self.plan("Push the tag (replacing it on GitHub)", "git",
                       "push", "--force", self.args.remote, f"refs/tags/{TAG}")
             return
         remote = self.read("git", "ls-remote", "--tags", self.args.remote,
@@ -274,12 +261,12 @@ class Release:
         self.plan("Push the tag", "git", "push", self.args.remote,
                   f"refs/tags/{TAG}")
 
-    def notes(self, github: bool) -> list[str]:
+    def notes(self) -> list[str]:
         if self.args.notes_file:
             return ["--notes-file", self.args.notes_file]
         if self.args.notes:
             return ["--notes", self.args.notes]
-        return ["--generate-notes"] if github else []
+        return ["--generate-notes"]
 
     def github(self, repo: str):
         exists = subprocess.run(["gh", "release", "view", TAG, "--repo", repo],
@@ -291,46 +278,19 @@ class Release:
         else:
             self.plan("GitHub: make the release", "gh", "release", "create",
                       TAG, *self.files, "--title", TAG, "--verify-tag",
-                      *self.notes(True), "--repo", repo)
-
-    def codeberg(self, repo: str):
-        # Por la API de Codeberg (tools/codeberg.py), no con tea
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import codeberg
-
-        codeberg.LOGIN = self.args.codeberg_login
-        tool = [sys.executable, "tools/codeberg.py", "--repo", repo,
-                "--login", self.args.codeberg_login]
-        try:
-            on = codeberg.has_releases(repo)
-            exists = on and codeberg.release(repo, TAG) is not None
-        except codeberg.CodebergError as e:
-            sys.exit(f"release.py: {e}")
-        if not on:
-            # un repositorio hecho con tea puede tener las versiones apagadas
-            self.plan("Codeberg: switch releases on for the repository",
-                      *tool, "enable-releases")
-        if exists:
-            # (codeberg.py borra antes los del mismo nombre: así se reemplazan)
-            self.plan("Codeberg: attach the files to the release (replacing "
-                      "those there)", *tool, "upload", TAG, *self.files)
-        else:
-            self.plan("Codeberg: make the release", *tool, "create", TAG,
-                      "--title", TAG, *self.notes(False), *self.files)
+                      *self.notes(), "--repo", repo)
 
     # All --------------------------------------------------------------
 
     def __call__(self):
-        self.forges = [self.args.only] if self.args.only else ["github", "codeberg"]
         self.files = [ZIP, PUBLIC_KEY]
         self.check()
-        repos = self.repos()
+        repo = self.repo()
         self.tests()
         self.build()
         self.sign()
         self.tag()
-        for forge in self.forges:
-            getattr(self, forge)(repos[forge])
+        self.github(repo)
         if not self.args.no_zenodo:
             self.plan("Zenodo: upload the deposit" + (" as a draft (not published)" if self.args.zenodo_draft
                                                        else " and publish it"),
@@ -343,7 +303,7 @@ class Release:
                   f"{DIST}/pdf2iso-*-source.tar.gz && cp {ZIP} {SOURCE} "
                   f"{DIST}/")
         #  The rest of what was published does not stay here
-        self.plan("Delete what was published from build/ (the forges and "
+        self.plan("Delete what was published from build/ (GitHub and "
                   "Zenodo have it)", "rm", "-rf", OUT,
                   os.path.join("build", "zenodo"))
         self.run_plan()
@@ -352,12 +312,12 @@ class Release:
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="tools/release.py",
-        description=f"Publish {TAG} on GitHub and Codeberg, with the zip, "
+        description=f"Publish {TAG} on GitHub, with the zip, "
                     "all signed, and publish its deposit on Zenodo.")
     parser.add_argument("--redo", action="store_true",
                         help=f"move {TAG} to HEAD if it is on another commit "
                              "(here and on the remote), and replace the "
-                             "files of the releases")
+                             "files of the release")
     notes = parser.add_mutually_exclusive_group()
     notes.add_argument("--notes", metavar="TEXT",
                        help="the notes of a new release")
@@ -368,13 +328,8 @@ def main(argv=None):
                              "again")
     parser.add_argument("--no-tests", action="store_true",
                         help="don't run the tests first")
-    parser.add_argument("--only", choices=("github", "codeberg"),
-                        help="publish on one forge only")
     parser.add_argument("--remote", default="origin",
                         help="the remote to push to (default: origin)")
-    parser.add_argument("--codeberg-login", default="codeberg",
-                        help="the login of tea's configuration whose token "
-                             "reaches Codeberg's API (default: codeberg)")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload the deposit to Zenodo (by default it is uploaded and "
                              "published, with the token in $ZENODO_TOKEN or the keyring)")

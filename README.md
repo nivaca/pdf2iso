@@ -274,23 +274,20 @@ The tests are run with
 each test file in a `pytest` of its own, as many at once as there are
 processors (`-j` changes it).
 
-A release on GitHub and Codeberg, with the ZIP, is made with
+A release on GitHub, with the ZIP, is made with
 
     $ python3 tools/release.py [--redo] [--notes TEXT | --notes-file FILE]
-          [--no-build] [--no-tests] [--only github|codeberg] [--dry-run] [--yes]
+          [--no-build] [--no-tests] [--dry-run] [--yes]
 
-It needs `gh` (GitHub), a Codeberg token (`CODEBERG_TOKEN`, or the
-login `codeberg` of tea's configuration; Codeberg is reached through its
-API, with `tools/codeberg.py`), and a clean `main`.  It runs
+It needs `gh` (GitHub) and a clean `main`.  It runs
 the tests (`tools/test.py`, each test file in a process of its own, all at
 once; `--no-tests` leaves them out), makes the ZIP, tags the commit `vVERSION`, pushes `main` and the tag, and makes
-the release on each forge (or keeps the existing one), attaching the ZIP
+the release on GitHub (or keeps the existing one), attaching the ZIP
 and replacing one of the same name.  The ZIP, its signature and
 `SHA256SUMS` are made in `build/release/`, and the deposit for Zenodo in
 `build/zenodo/`; both are deleted at the end, once published.  Only the
 ZIP and the source archive of the deposit (`pdf2iso-VERSION-source.tar.gz`)
-are kept, in `dist/`, where they replace those of the earlier version.  If releases are switched off for the
-repository on Codeberg, it switches them on first.  It shows the commands
+are kept, in `dist/`, where they replace those of the earlier version.  It shows the commands
 and asks before running them; `--dry-run` only shows them.  For a new
 release, raise `VERSION` in `pdf2iso.py` first: if the tag is on
 another commit, the script stops, unless `--redo` moves it, which remakes
