@@ -4,10 +4,12 @@ All notable changes to pdf2iso, called py-pdfconform until version 2.0.
 The releases, with their zip files, are on
 [GitHub](https://github.com/nivaca/pdf2iso/releases).
 
-## Unreleased
+## 2.1.3 — 2026-12-01
 
 - Releases are published on GitHub only; the Codeberg repository is no
-  longer kept up to date.
+  longer kept up to date. `tools/release.py` has no Codeberg steps any
+  more, and `tools/codeberg.py` is gone.
+- Spanish documents: «línea de comandos» for the command line.
 
 ## 2.1.2 — 2026-11-27
 

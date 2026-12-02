@@ -6,7 +6,7 @@ to PDF/X-4, for printing.  Nicolas Vaughan made it in 2026.  It does not
 convert anything by itself: Ghostscript does the conversion, and the
 program prepares the input, corrects what Ghostscript leaves wrong and
 checks the result.  It is free software, under the GNU General Public
-License, version 3 or later.  Here I explain how it was made, in five
+License, version 3 or later.  Here I explain how it was made, in six
 stages.
 
 Nicolas Vaughan is Associate Professor of Literature at the School of Arts
@@ -175,6 +175,19 @@ of its own.  The token of Zenodo can be kept in the desktop keyring
 instead of an environment variable.  A release is made in `build/`,
 published from there and deleted; only the newest ZIP and source archive
 are kept, in `dist/`.
+
+6. GitHub only
+--------------
+
+Until version 2.1.2 every release went to two forges, GitHub and
+Codeberg.  Codeberg was reached first with `tea` and then through its API,
+because `tea` hung on the TLS handshake and could not replace a file.
+Then I left Codeberg, and version 2.1.3 publishes on GitHub only:
+`tools/release.py` lost its Codeberg steps and options, and
+`tools/codeberg.py` was deleted.  The repository on Codeberg is no longer
+kept up to date.  The conversion did not change.  In the same version the
+Spanish documents call the command line «línea de comandos», the usual
+term, instead of «línea de órdenes».
 
 Testing
 -------
