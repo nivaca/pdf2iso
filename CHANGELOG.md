@@ -4,6 +4,13 @@ All notable changes to pdf2iso, called py-pdfconform until version 2.0.
 The releases, with their zip files, are on
 [GitHub](https://github.com/nivaca/pdf2iso/releases).
 
+## Unreleased
+
+- The release script (`tools/release.py`) makes the tag with
+  nicolasvaughan@proton.me, the address of the signing key, as the
+  tagger's, so that GitHub shows the tag as verified; the commits keep
+  their own address.
+
 ## 2.1.3 — 2026-12-01
 
 - Releases are published on GitHub only; the Codeberg repository is no
