@@ -4,7 +4,7 @@ Open-source software used by pdf2iso
 pdf2iso is free software, under the GNU General Public License, version 3
 or later (GPL-3.0-or-later).  It is made with, and runs on, the
 open-source software listed here, with the licence of each.  Licences are
-given as SPDX identifiers; the versions are those pdf2iso 2.1.3 was
+given as SPDX identifiers; the versions are those pdf2iso 2.1.4 was
 checked with.  Each package carries the full text of its own licence.
 pdf2iso includes none of them: it imports the Python packages and runs
 the programs.

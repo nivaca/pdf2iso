@@ -4,7 +4,7 @@ Los cambios notables de pdf2iso, que se llamó py-pdfconform hasta la
 versión 2.0. Las versiones publicadas, con sus archivos zip, están en
 [GitHub](https://github.com/nivaca/pdf2iso/releases).
 
-## Sin publicar
+## 2.1.4 — 2026-12-09
 
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de

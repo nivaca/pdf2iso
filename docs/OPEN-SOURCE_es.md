@@ -5,7 +5,7 @@ pdf2iso es software libre, bajo la Licencia Pública General de GNU,
 versión 3 o posterior (GPL-3.0-or-later).  Está hecho con el software de
 código abierto de esta lista, y funciona sobre él; de cada uno se da la
 licencia, con su identificador SPDX.  Las versiones son aquellas con las
-que se comprobó pdf2iso 2.1.3.  Cada paquete lleva el texto completo de su
+que se comprobó pdf2iso 2.1.4.  Cada paquete lleva el texto completo de su
 propia licencia.  pdf2iso no incluye ninguno: importa los paquetes de
 Python y ejecuta los programas.
 
