@@ -10,6 +10,11 @@ versión 2.0. Las versiones publicadas, con sus archivos zip, están en
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits
   conservan la suya.
+- El instalador es ahora un script de Python: `./install.py` reemplaza a
+  `./install.sh`, con las mismas opciones, mensajes y resultados (el enlace
+  en `~/bin` o en `~/.local/bin`; solo cambia el nombre al comienzo de los
+  mensajes de error), y `./uninstall.py` es lo mismo que
+  `./install.py --uninstall`. La suite tiene pruebas para él.
 
 ## 2.1.3 — 2026-12-01
 

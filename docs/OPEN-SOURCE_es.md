@@ -64,7 +64,7 @@ del programa.
 
 | Software | Para qué | Licencia |
 |---|---|---|
-| [GNU Bash](https://www.gnu.org/software/bash/) y [GNU Coreutils](https://www.gnu.org/software/coreutils/) | El instalador, `install.sh` | GPL-3.0-or-later |
+| [Python](https://www.python.org) | El instalador, `install.py` y `uninstall.py` (hasta la 2.1.3 era `install.sh`, un script de GNU Bash) | PSF-2.0 |
 | [uv](https://github.com/astral-sh/uv) | Ejecutar el script con pikepdf, sin instalarlo a mano | Apache-2.0 OR MIT |
 | [veraPDF](https://verapdf.org) | Validar cada archivo de prueba, por las dos vías | GPL-3.0-or-later OR MPL-2.0 |
 | [TeX Live](https://tug.org/texlive/) (pdfLaTeX, con hyperref, ocgx2 y otros paquetes) | Hacer los archivos de prueba: enlaces, transparencias, capas, adjuntos | LPPL-1.3c y otras |

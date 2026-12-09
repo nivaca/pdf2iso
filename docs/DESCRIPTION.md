@@ -6,7 +6,7 @@ to PDF/X-4, for printing.  Nicolas Vaughan made it in 2026.  It does not
 convert anything by itself: Ghostscript does the conversion, and the
 program prepares the input, corrects what Ghostscript leaves wrong and
 checks the result.  It is free software, under the GNU General Public
-License, version 3 or later.  Here I explain how it was made, in six
+License, version 3 or later.  Here I explain how it was made, in seven
 stages.
 
 Nicolas Vaughan is Associate Professor of Literature at the School of Arts
@@ -189,6 +189,28 @@ kept up to date.  The conversion did not change.  In the same version the
 Spanish documents call the command line «línea de comandos», the usual
 term, instead of «línea de órdenes».
 
+7. The installer in Python
+--------------------------
+
+The installer was a Bash script, `install.sh`, while my other programs
+install themselves with scripts in Python.  So I wrote it again in Python,
+as `install.py`, with the same option, `--uninstall`, and added
+`uninstall.py`, which does the same as `./install.py --uninstall`.  It
+makes the link in the same folder and prints the same messages: it leaves
+a link that is already right, replaces one that points to another copy or
+to nothing, refuses a file or a folder that is not a link, says how to add
+the folder to the PATH, runs `pdf2iso --version` and warns when veraPDF is
+missing.  Only the name before the error messages is different, and the
+text of `--help`, which `argparse` now writes.  To be sure of this, I ran
+the old script and the new one side by side, each with a temporary home
+folder, in 32 cases: no `~/bin`, a `~/bin` that is a link or a file, a
+link already in place (also through other links), a link to another copy,
+a broken link, a file or a folder in the way, a program that does not
+start, with uv and veraPDF and without them, the program's folder reached
+through a link, and the same cases for removing the link.  Their messages,
+exit codes and the files they left were the same in all of them.  The
+conversion did not change.
+
 Testing
 -------
 
@@ -220,15 +242,17 @@ PDF/X-4 allows attachments could not be confirmed from public sources, so
 the program now removes them in PDF/X-4 too, with a warning, and the
 structural check rejects a PDF/X-4 file that has one.
 
-The release tools have 23 automated tests, in two files: three for the
-signing and twenty for the deposit on Zenodo.  They sign with a throwaway
-key, made in a temporary GnuPG home, and talk to a small local server in
-place of Zenodo, so they never use my key or the real service.
-`tools/test.py` runs them at once, each file in a `pytest` of its own.
+There are 42 automated tests, in three files: three for the signing,
+twenty for the deposit on Zenodo and nineteen for the installer.  The
+tests of the release tools sign with a throwaway key, made in a temporary
+GnuPG home, and talk to a small local server in place of Zenodo, so they
+never use my key or the real service.  Those of the installer work with a
+temporary home folder, its own PATH and a fake program.  `tools/test.py`
+runs them at once, each file in a `pytest` of its own.
 
-The program is one file of around 950 lines; the four tools in `tools/`
-add around 1,500 more, and the tests around 550.  The repository has 21
-files.  `release.py` was tried with `--dry-run`, which only
+The program is one file of around 950 lines; the installer adds around
+220, the four tools in `tools/` around 1,500 more, and the tests around
+760.  The repository has 23 files.  `release.py` was tried with `--dry-run`, which only
 shows its plan: on the repository as it was after 1.0 (it would replace
 the ZIP of the existing releases), and in a copy of it with a new commit,
 first with the same version (it stops) and then with version 1.1 (it

@@ -59,12 +59,12 @@ simplest way to use the program.
 To run it as `pdf2iso` from any folder, unzip the program where it
 will stay and run
 
-    $ ./install.sh
+    $ ./install.py
 
 This makes a symbolic link to `pdf2iso.py`, called `pdf2iso`,
 in `~/bin` if that folder exists, or else in `~/.local/bin` (made if need
 be).  Nothing is copied and nothing needs root, so the program's folder
-must stay where it is; after moving it, run `./install.sh` again.  The
+must stay where it is; after moving it, run `./install.py` again.  The
 installer says if the folder of the link is not in your PATH, and how to
 add it, and at the end it runs `pdf2iso --version` to see that
 Python and pikepdf are there.  It also warns when veraPDF is not
@@ -72,7 +72,9 @@ installed: the program works without it, but then it cannot validate
 PDF/A results.  Running it again is harmless: it leaves a
 link that is already right, and replaces one that points to another copy
 (an older version, for example), but never a file that is not a link.
-`./install.sh --uninstall` removes the link, if it points to this copy.
+`./install.py --uninstall`, or `./uninstall.py`, removes the link, if it
+points to this copy.  The installer is a Python script, so it needs only
+the Python 3.14 that the program needs too.
 
 Usage
 -----

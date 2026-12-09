@@ -10,6 +10,11 @@ The releases, with their zip files, are on
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep
   their own address.
+- The installer is a Python script now: `./install.py` replaces
+  `./install.sh`, with the same options, messages and results (the link in
+  `~/bin` or `~/.local/bin`; only the name before the error messages
+  changes), and `./uninstall.py` is the same as
+  `./install.py --uninstall`. Tests for it were added to the suite.
 
 ## 2.1.3 — 2026-12-01
 

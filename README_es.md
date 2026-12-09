@@ -59,20 +59,22 @@ Debian 13; allí, `uv run` es la manera más sencilla de usar el programa.
 Para ejecutarlo como `pdf2iso` desde cualquier carpeta, se
 descomprime el programa donde vaya a quedarse y se ejecuta
 
-    $ ./install.sh
+    $ ./install.py
 
 Esto crea un enlace simbólico a `pdf2iso.py`, llamado
 `pdf2iso`, en `~/bin` si esa carpeta existe, o si no en
 `~/.local/bin` (que se crea si hace falta).  No copia nada ni necesita
 permisos de administrador, así que la carpeta del programa debe quedarse
-donde está; si se mueve, hay que volver a ejecutar `./install.sh`.  El
+donde está; si se mueve, hay que volver a ejecutar `./install.py`.  El
 instalador avisa si la carpeta del enlace no está en el PATH, y dice cómo
 añadirla, y al final ejecuta `pdf2iso --version` para comprobar que
 estén Python y pikepdf.  También avisa si veraPDF no está instalado: el
 programa funciona sin él, pero entonces no puede validar los PDF/A.  Ejecutarlo otra vez no hace daño: deja un enlace
 que ya es correcto y reemplaza uno que apunte a otra copia (una versión
 anterior, por ejemplo), pero nunca un archivo que no sea un enlace.
-`./install.sh --uninstall` quita el enlace, si apunta a esta copia.
+`./install.py --uninstall`, o `./uninstall.py`, quita el enlace, si
+apunta a esta copia.  El instalador es un script de Python, así que solo
+necesita el Python 3.14 que el programa también necesita.
 
 Uso
 ---
